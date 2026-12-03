@@ -31,16 +31,9 @@
 | [**Gaten**](https://github.com/Anurag-Raut/Gaten) | Tap a bubble, circle some Japanese text, get readings and meanings from an offline dictionary. One-tap Anki cards, optional WaniKani, no account, no server. | Android · React Native · ML Kit · SQLite | ![stars](https://img.shields.io/github/stars/Anurag-Raut/Gaten?style=flat-square) |
 | [**Tori**](https://github.com/Anurag-Raut/tori) | Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as `tori-switch`. | Go · Bubble Tea | ![stars](https://img.shields.io/github/stars/Anurag-Raut/tori?style=flat-square) |
 | [**Better Redis**](https://github.com/Anurag-Raut/Better-Redis) | Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything. | C++ | ![stars](https://img.shields.io/github/stars/Anurag-Raut/Better-Redis?style=flat-square) |
-
-<details>
-<summary><b>More things I've built</b></summary>
-<br>
-
-- [**learn-os**](https://github.com/Anurag-Raut/learn-os) and [**bootloader**](https://github.com/Anurag-Raut/bootloader): code and notes from learning how a machine boots and how an OS works.
-- [**http-server-go**](https://github.com/Anurag-Raut/http-server-go), [**smtp**](https://github.com/Anurag-Raut/smtp) and [**email-server**](https://github.com/Anurag-Raut/email-server): protocols implemented from scratch to understand how they work.
-- [**nvim-config**](https://github.com/Anurag-Raut/nvim-config) and [**hyprland-config**](https://github.com/Anurag-Raut/hyprland-config): the setup I live in every day.
-
-</details>
+| [**ANDB**](https://github.com/Anurag-Raut/ANDB) | Relational, row-oriented SQL database written from scratch, with its own lexer, parser, tree-walking interpreter, B+ tree indexes and ACID transactions. | C++ · C | ![stars](https://img.shields.io/github/stars/Anurag-Raut/ANDB?style=flat-square) |
+| [**InterFiles**](https://github.com/Anurag-Raut/InterFiles) | Distributed file system over raw TCP: a master server handles coordination and peer discovery, and peers transfer files directly. | Go · TCP | ![stars](https://img.shields.io/github/stars/Anurag-Raut/InterFiles?style=flat-square) |
+| [**SMTP server and client**](https://github.com/Anurag-Raut/yubin.mail) | SMTP (RFC 5321) implemented from scratch, with STARTTLS and basic authentication. | Go | ![stars](https://img.shields.io/github/stars/Anurag-Raut/yubin.mail?style=flat-square) |
 
 ## 🛠️ Tools I reach for
 
