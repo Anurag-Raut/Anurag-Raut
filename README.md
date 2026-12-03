@@ -2,8 +2,7 @@
 
 <p align="center">
   Engineer at <b>Fitmedik</b>. Outside work I build and learn about kernels, bootloaders,<br>
-  AI agents and Android apps, mostly in Rust, Go and C++.<br>
-  <sub>日本語、ちょっとだけ話せます</sub>
+  AI agents and Android apps, mostly in Rust, Go and C++.
 </p>
 
 <p align="center">
@@ -19,7 +18,7 @@
 
 - 🤖 **Building [ACOS](https://github.com/Anurag-Raut/ACOS)**: a runtime that runs real Android APKs on Linux, so AI coding agents can test the apps they write without a whole emulator per session.
 - 🈶 **Shipping [Gaten](https://github.com/Anurag-Raut/Gaten)**: an offline Android app for reading Japanese anywhere on your screen, built while learning the language myself.
-- 🌱 **Learning**: kernels, bootloaders, AI agents, and Japanese.
+- 🌱 **Learning**: kernels, bootloaders, AI agents, and Japanese (日本語、ちょっとだけ話せます).
 - 🤝 **Open to collaborating** on open-source and side projects, especially around systems, agents and Android.
 - 🎧 **Outside code:** I listen to a lot of Japanese composers and soundtracks.
 
