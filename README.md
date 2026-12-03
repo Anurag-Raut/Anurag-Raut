@@ -31,9 +31,18 @@
 | [**Gaten**](https://github.com/Anurag-Raut/Gaten) | Tap a bubble, circle some Japanese text, get readings and meanings from an offline dictionary. One-tap Anki cards, optional WaniKani, no account, no server. | Android · React Native · ML Kit · SQLite | ![stars](https://img.shields.io/github/stars/Anurag-Raut/Gaten?style=flat-square) |
 | [**Tori**](https://github.com/Anurag-Raut/tori) | Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as `tori-switch`. | Go · Bubble Tea | ![stars](https://img.shields.io/github/stars/Anurag-Raut/tori?style=flat-square) |
 | [**Better Redis**](https://github.com/Anurag-Raut/Better-Redis) | Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything. | C++ | ![stars](https://img.shields.io/github/stars/Anurag-Raut/Better-Redis?style=flat-square) |
+
+<details>
+<summary><b>More things I've built</b></summary>
+<br>
+
+| Project | What it does | Stack | |
+| :-- | :-- | :-- | :-- |
 | [**ANDB**](https://github.com/Anurag-Raut/ANDB) | Relational, row-oriented SQL database written from scratch, with its own lexer, parser, tree-walking interpreter, B+ tree indexes and ACID transactions. | C++ · C | ![stars](https://img.shields.io/github/stars/Anurag-Raut/ANDB?style=flat-square) |
 | [**InterFiles**](https://github.com/Anurag-Raut/InterFiles) | Distributed file system over raw TCP: a master server handles coordination and peer discovery, and peers transfer files directly. | Go · TCP | ![stars](https://img.shields.io/github/stars/Anurag-Raut/InterFiles?style=flat-square) |
 | [**SMTP server and client**](https://github.com/Anurag-Raut/yubin.mail) | SMTP (RFC 5321) implemented from scratch, with STARTTLS and basic authentication. | Go | ![stars](https://img.shields.io/github/stars/Anurag-Raut/yubin.mail?style=flat-square) |
+
+</details>
 
 ## 🛠️ Tools I reach for
 
