@@ -18,9 +18,9 @@
 
 - 🤖 **Building [ACOS](https://github.com/Anurag-Raut/ACOS)**: a runtime that runs real Android APKs on Linux, so AI coding agents can test the apps they write without a whole emulator per session.
 - 🈶 **Shipping [Gaten](https://github.com/Anurag-Raut/Gaten)**: an offline Android app for reading Japanese anywhere on your screen, built while learning the language myself.
-- 🌱 **Learning**: kernels, bootloaders, AI agents, and Japanese (日本語、ちょっとだけ話せます).
+- 🌱 **Learning**: kernels, bootloaders and AI agents.
 - 🤝 **Open to collaborating** on open-source and side projects, especially around systems, agents and Android.
-- 🎧 **Outside code:** I listen to a lot of Japanese composers and soundtracks.
+- 🎧 **Outside code:** I'm learning Japanese (日本語、ちょっとだけ話せます) and listen to a lot of Japanese composers and soundtracks.
 
 ## 🚀 Featured projects
 
