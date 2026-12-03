@@ -1,7 +1,7 @@
 <h1 align="center">Hi, I'm Anurag 👋</h1>
 
 <p align="center">
-  Engineer at <b>FitMedik</b>. Outside work I build and learn about kernels, bootloaders,<br>
+  Engineer at <b>Fitmedik</b>. Outside work I build and learn about kernels, bootloaders,<br>
   AI agents and Android apps, mostly in Rust, Go and C++.<br>
   <sub>日本語、ちょっとだけ話せます</sub>
 </p>
