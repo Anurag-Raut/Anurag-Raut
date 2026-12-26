@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 46" role="img" aria-label="TRANSMISSION CHANNELS">
+<title>TRANSMISSION CHANNELS</title>
+<defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#4e4b42" fill-opacity="0.55"/></pattern></defs>
+<rect x="5" y="5" width="1192" height="38" fill="#4e4b42" fill-opacity="0.55"/><rect x="0" y="0" width="1192" height="38" fill="#dad4bb"/><rect width="46" height="38" fill="#4e4b42"/><rect x="17" y="13" width="12" height="12" fill="#dad4bb"/><text x="68" y="27" font-family="'Bodoni Moda','Didot','Bodoni 72','Playfair Display','Times New Roman',serif" font-size="22" font-weight="800" fill="#2f2c25" text-anchor="start" letter-spacing="4">TRANSMISSION CHANNELS</text><rect x="790" y="10" width="170" height="18" fill="url(#h)"/><text x="1168" y="25" font-family="'Courier New',Courier,'DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#4e4b42" text-anchor="end" letter-spacing="3">SECTION 05 / 05</text>
+</svg>
