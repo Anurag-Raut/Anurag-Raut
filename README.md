@@ -1,5 +1,5 @@
 <p align="center">
-  <picture><source media="(max-width: 600px)" srcset="assets/banner-m.svg"><img src="assets/banner.svg" alt="YoRHa system header: unit Anurag Raut, engineer at Fitmedik. Pod 042 status log." width="100%"></picture>
+  <a href="README-text.md"><picture><source media="(max-width: 600px)" srcset="assets/banner-m.svg"><img src="assets/banner.svg" alt="Anurag Raut, engineer at Fitmedik. Images not loading? Read the plain text version: https://github.com/Anurag-Raut/Anurag-Raut/blob/main/README-text.md" width="100%"></picture></a>
 </p>
 
 <p align="center">
