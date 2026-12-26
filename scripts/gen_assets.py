@@ -14,6 +14,7 @@ import os
 from html import escape
 from math import cos, pi, sin
 from pathlib import Path
+from random import Random
 from urllib.request import Request, urlopen
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -62,6 +63,16 @@ def measure(s, size, face=MEDIUM, spacing=0):
     return sum(face.glyphs[face.cmap[ord(c)]].width for c in s) * size / face.upem + spacing * (len(s) - 1)
 
 
+def use_glyph(c, face, x, extra=""):
+    """Returns a <use> for one character and stores its outline for save()."""
+    gid = f"{face.key}{ord(c):x}"
+    if gid not in used_glyphs:
+        pen = SVGPathPen(face.glyphs, ntos=lambda v: str(round(v)))
+        face.glyphs[face.cmap[ord(c)]].draw(pen)
+        used_glyphs[gid] = pen.getCommands()
+    return f'<use href="#{gid}" x="{round(x)}"{extra}/>'
+
+
 def text(x, y, s, size, fill, face=MEDIUM, anchor="start", spacing=0):
     """Draws s as outlines. Each glyph is stored once per SVG and reused with <use>."""
     width = measure(s, size, face, spacing)
@@ -70,12 +81,7 @@ def text(x, y, s, size, fill, face=MEDIUM, anchor="start", spacing=0):
     for c in s:
         glyph = face.glyphs[face.cmap[ord(c)]]
         if c != " ":
-            gid = f"{face.key}{ord(c):x}"
-            if gid not in used_glyphs:
-                pen = SVGPathPen(face.glyphs, ntos=lambda v: str(round(v)))
-                glyph.draw(pen)
-                used_glyphs[gid] = pen.getCommands()
-            uses += f'<use href="#{gid}" x="{round(pen_x)}"/>'
+            uses += use_glyph(c, face, pen_x)
         pen_x += glyph.width + spacing / scale
     return f'<g fill="{fill}" transform="translate({x:.1f} {y}) scale({scale:.5f} {-scale:.5f})">{uses}</g>'
 
@@ -285,6 +291,43 @@ for name, w, cols, step_x, step_y, cw, ch, size in [("chips.svg", 1200, 4, 302, 
     save(name, w, (7 // cols) * step_y + ch + 8, body, CHIPS_ALT)
 
 # --------------------------- closing A2 dialogue ---------------------------
+LOOP, TICK = 12, 0.15  # seconds: full cycle, and how long each wrong character shows
+CORRUPTED = {"realized...": 2, "beautiful": 5.5, "world": 9}  # word -> second it breaks up
+WIDE_NOISE, THIN_NOISE = "アカサタナハマヤラワヲンネホキケセソツテヌ0123456789#%&?<>=+", "1!|/:;[]"
+
+
+def corrupted_text(x, y, s, size, fill, face, rng):
+    """Draws s like text(), but CORRUPTED words break into random characters in turn, then
+    resolve left to right. Noise is squeezed into the real letter's width, so nothing shifts.
+    rng must be seeded: unchanged input has to give an identical file for the daily Action."""
+    scale, pen_x, uses = size / face.upem, 0, ""
+    for word in s.split(" "):
+        start = CORRUPTED.get(word)
+        for i, c in enumerate(word):
+            cell = face.glyphs[face.cmap[ord(c)]].width
+            if start is None:
+                uses += use_glyph(c, face, pen_x)
+            else:
+                first, last = rng.randrange(3), 5 + i + rng.randrange(2)
+                uses += use_glyph(c, face, pen_x, f' class="r" style="animation-name:r{last - first};animation-delay:{start + first * TICK:.2f}s"')
+                for tick in range(first, last):
+                    noise = rng.choice(WIDE_NOISE if cell > face.upem * 0.4 else THIN_NOISE)
+                    width = face.glyphs[face.cmap[ord(noise)]].width
+                    squeeze = min(1, cell / width)
+                    offset = pen_x + (cell - width * squeeze) / 2
+                    uses += use_glyph(noise, face, 0, f' class="n" transform="translate({offset:.0f} 0) scale({squeeze:.2f} 1)" style="animation-delay:{start + tick * TICK:.2f}s"')
+            pen_x += cell
+        pen_x += face.glyphs[face.cmap[ord(" ")]].width
+    return f'<g fill="{fill}" transform="translate({x:.1f} {y}) scale({scale:.5f} {-scale:.5f})">{uses}</g>'
+
+
+step_pct = 100 * TICK / LOOP  # noise ends 0.01% early, so two characters never overlap
+CORRUPTION_CSS = (
+    f"<style>.r,.n{{animation:{LOOP}s step-end infinite}}.n{{visibility:hidden;animation-name:n}}"
+    f"@keyframes n{{0%{{visibility:visible}}{step_pct - 0.01:.3f}%,to{{visibility:hidden}}}}"
+    + "".join(f"@keyframes r{n}{{0%{{visibility:hidden}}{n * step_pct:.3f}%,to{{visibility:visible}}}}" for n in range(3, 20))
+    + "@media(prefers-reduced-motion:reduce){.r,.n{animation:none}}</style>")
+
 QUOTE = ["I never quite realized...", "how beautiful this world is."]
 CREDIT = "NieR: Automata // meaningless [C]ode"
 for name, w, lines, size, step, tab_size, tab_h, pad, credit in [
@@ -293,7 +336,7 @@ for name, w, lines, size, step, tab_size, tab_h, pad, credit in [
     rule = first + step * (len(lines) - 1) + 22
     h = rule + credit + 32 - tab_h
     body = tab("A2", tab_size, tab_h) + panel(0, tab_h, w - 10, h)
-    body += "".join(text(pad, first + i * step, line, size, INK, BLACK_FACE) for i, line in enumerate(lines))
+    body += CORRUPTION_CSS + "".join(corrupted_text(pad, first + i * step, line, size, INK, BLACK_FACE, Random(i)) for i, line in enumerate(lines))
     body += dotted(pad, w - 10 - pad, rule) + text(pad, rule + credit + 11, CREDIT, credit, DARK, BLACK_FACE, spacing=1.5)
     body += advance_marker(w - 44, tab_h + h - 24)
     save(name, w, tab_h + h + 8, body, " ".join(QUOTE) + " A2, NieR: Automata")
