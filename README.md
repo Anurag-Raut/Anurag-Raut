@@ -75,6 +75,5 @@
 If you want to work on something together or have feedback on a project, open an issue on any repo or message me on [X](https://x.com/AnuragRaut86).
 
 <p align="center">
-  <sub><i>"A future is not given to you. It is something you must take for yourself."</i></sub><br>
-  <sub><b>Glory to Mankind.</b></sub>
+  <sub><i>"A future is not given to you. It is something you must take for yourself."</i></sub>
 </p>

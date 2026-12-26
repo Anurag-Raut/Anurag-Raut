@@ -56,7 +56,7 @@
     <text x="64" y="266" opacity="0">POD 042: PROPOSAL — LEARN KERNELS, BOOTLOADERS, AGENTS. ▮
       <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="8s" repeatCount="indefinite"/>
     </text>
-    <text x="64" y="266" opacity="0">GLORY TO MANKIND. ▮
+    <text x="64" y="266" opacity="0">POD 042: STANDING BY FOR TRANSMISSION. ▮
       <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="12s" repeatCount="indefinite"/>
     </text>
   </g>
