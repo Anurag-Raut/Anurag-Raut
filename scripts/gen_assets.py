@@ -7,7 +7,8 @@ runs this script daily to keep them current.
 
 Text is drawn as font outlines, so it looks the same on every device. Images named
 *-m.svg are the phone versions. The bundled fonts hold only Latin letters, kana and the
-kanji in use. For other characters, use the full Zen Kaku Gothic New from Google Fonts.
+kanji in use, plus runes from Noto Sans Runic. For other characters, use the full Zen Kaku
+Gothic New from Google Fonts.
 """
 import json
 import os
@@ -291,42 +292,48 @@ for name, w, cols, step_x, step_y, cw, ch, size in [("chips.svg", 1200, 4, 302, 
     save(name, w, (7 // cols) * step_y + ch + 8, body, CHIPS_ALT)
 
 # --------------------------- closing A2 dialogue ---------------------------
-LOOP, TICK = 12, 0.15  # seconds: full cycle, and how long each wrong character shows
-CORRUPTED = {"realized...": 2, "beautiful": 5.5, "world": 9}  # word -> second it breaks up
-WIDE_NOISE, THIN_NOISE = "アカサタナハマヤラワヲンネホキケセソツテヌ0123456789#%&?<>=+", "1!|/:;[]"
+RUNIC = Face("r", "NotoSansRunic-Regular.ttf")
+LOOP, ENGLISH = 13, 7.5  # seconds: full cycle, and how long each letter stays readable
+NOISE_COUNT = 6  # wrong characters each letter flips through
+WIDE_NOISE = [(c, RUNIC) for c in "ᚠᚢᚦᚨᚱᚷᚹᚺᛃᛇᛈᛉᛏᛒᛖᛗᛞᛟᛠᛣ"] + [(c, BLACK_FACE) for c in "世界美命終生死人心光空あえきぬのまゆるアカネホヌ"]
+THIN_NOISE = [(c, RUNIC) for c in "ᛁᛌᛍᛧ"] + [(c, BLACK_FACE) for c in "1!|:"]
 
 
-def corrupted_text(x, y, s, size, fill, face, rng):
-    """Draws s like text(), but CORRUPTED words break into random characters in turn, then
-    resolve left to right. Noise is squeezed into the real letter's width, so nothing shifts.
-    rng must be seeded: unchanged input has to give an identical file for the daily Action."""
+def scrambled_text(x, y, s, size, fill, face, rng, start):
+    """Draws s so it loops: runes and Japanese, English resolving left to right, then scrambled again.
+
+    Every letter has a stack of noise characters flipping quickly, and swaps with the real
+    letter once per LOOP. start is the second the first letter resolves. Noise is squeezed
+    into the letter's width, so nothing shifts. rng must be seeded: unchanged input has to
+    give an identical file, or the daily Action would commit every day.
+    """
     scale, pen_x, uses = size / face.upem, 0, ""
-    for word in s.split(" "):
-        start = CORRUPTED.get(word)
-        for i, c in enumerate(word):
-            cell = face.glyphs[face.cmap[ord(c)]].width
-            if start is None:
-                uses += use_glyph(c, face, pen_x)
-            else:
-                first, last = rng.randrange(3), 5 + i + rng.randrange(2)
-                uses += use_glyph(c, face, pen_x, f' class="r" style="animation-name:r{last - first};animation-delay:{start + first * TICK:.2f}s"')
-                for tick in range(first, last):
-                    noise = rng.choice(WIDE_NOISE if cell > face.upem * 0.4 else THIN_NOISE)
-                    width = face.glyphs[face.cmap[ord(noise)]].width
-                    squeeze = min(1, cell / width)
-                    offset = pen_x + (cell - width * squeeze) / 2
-                    uses += use_glyph(noise, face, 0, f' class="n" transform="translate({offset:.0f} 0) scale({squeeze:.2f} 1)" style="animation-delay:{start + tick * TICK:.2f}s"')
-            pen_x += cell
-        pen_x += face.glyphs[face.cmap[ord(" ")]].width
-    return f'<g fill="{fill}" transform="translate({x:.1f} {y}) scale({scale:.5f} {-scale:.5f})">{uses}</g>'
+    for i, c in enumerate(s):
+        cell = face.glyphs[face.cmap[ord(c)]].width
+        if c != " ":
+            delay = start + i * LETTER_STEP + rng.random() * 0.3 - LOOP
+            flip = rng.choice([0.9, 1.2, 1.5])
+            noise = ""
+            for k, (char, noise_face) in enumerate(rng.sample(WIDE_NOISE if cell > face.upem * 0.4 else THIN_NOISE, NOISE_COUNT)):
+                width = noise_face.glyphs[noise_face.cmap[ord(char)]].width
+                squeeze = min(1, cell / width)
+                offset = pen_x + (cell - width * squeeze) / 2
+                weight = ' stroke-width="45"' if noise_face is RUNIC else ""
+                noise += use_glyph(char, noise_face, 0, f'{weight} transform="translate({offset:.0f} 0) scale({squeeze:.2f} 1)" style="animation-duration:{flip}s;animation-delay:{-flip * k / NOISE_COUNT:.2f}s"')
+            uses += use_glyph(c, face, pen_x, f' class="e" style="animation-delay:{delay:.2f}s"')
+            uses += f'<g class="n" style="animation-delay:{delay:.2f}s">{noise}</g>'
+        pen_x += cell
+    return f'<g fill="{fill}" stroke="{fill}" stroke-width="0" transform="translate({x:.1f} {y}) scale({scale:.5f} {-scale:.5f})">{uses}</g>'
 
 
-step_pct = 100 * TICK / LOOP  # noise ends 0.01% early, so two characters never overlap
-CORRUPTION_CSS = (
-    f"<style>.r,.n{{animation:{LOOP}s step-end infinite}}.n{{visibility:hidden;animation-name:n}}"
-    f"@keyframes n{{0%{{visibility:visible}}{step_pct - 0.01:.3f}%,to{{visibility:hidden}}}}"
-    + "".join(f"@keyframes r{n}{{0%{{visibility:hidden}}{n * step_pct:.3f}%,to{{visibility:visible}}}}" for n in range(3, 20))
-    + "@media(prefers-reduced-motion:reduce){.r,.n{animation:none}}</style>")
+LETTER_STEP = 0.05  # seconds between one letter resolving and the next
+hold, flip_end = 100 * ENGLISH / LOOP, 100 / NOISE_COUNT - 0.1
+# Without animation (reduced motion), the noise is invisible and the English text shows.
+SCRAMBLE_CSS = (
+    f"<style>.e,.n{{animation:e {LOOP}s step-end infinite}}.n{{opacity:0;animation-name:n}}.n use{{animation:f 1s step-end infinite}}"
+    f"@keyframes e{{0%{{opacity:1}}{hold:.2f}%,to{{opacity:0}}}}@keyframes n{{0%{{opacity:0}}{hold:.2f}%,to{{opacity:1}}}}"
+    f"@keyframes f{{0%{{visibility:visible}}{flip_end:.2f}%,to{{visibility:hidden}}}}"
+    "@media(prefers-reduced-motion:reduce){.e,.n,.n use{animation:none}}</style>")
 
 QUOTE = ["I never quite realized...", "how beautiful this world is."]
 CREDIT = "NieR: Automata // meaningless [C]ode"
@@ -336,7 +343,8 @@ for name, w, lines, size, step, tab_size, tab_h, pad, credit in [
     rule = first + step * (len(lines) - 1) + 22
     h = rule + credit + 32 - tab_h
     body = tab("A2", tab_size, tab_h) + panel(0, tab_h, w - 10, h)
-    body += CORRUPTION_CSS + "".join(corrupted_text(pad, first + i * step, line, size, INK, BLACK_FACE, Random(i)) for i, line in enumerate(lines))
+    body += SCRAMBLE_CSS + "".join(scrambled_text(pad, first + i * step, line, size, INK, BLACK_FACE, Random(i), 1.5 + i * len(lines[0]) * LETTER_STEP)
+                                   for i, line in enumerate(lines))
     body += dotted(pad, w - 10 - pad, rule) + text(pad, rule + credit + 11, CREDIT, credit, DARK, BLACK_FACE, spacing=1.5)
     body += advance_marker(w - 44, tab_h + h - 24)
     save(name, w, tab_h + h + 8, body, " ".join(QUOTE) + " A2, NieR: Automata")
