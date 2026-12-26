@@ -27,10 +27,10 @@
 
 ### <picture><source media="(max-width: 600px)" srcset="assets/h-log-m.svg"><img src="assets/h-log.svg" alt="MISSION LOG" width="100%"></picture>
 
-<a href="https://github.com/Anurag-Raut/ACOS"><picture><source media="(max-width: 600px)" srcset="assets/card-acos-m.svg"><img src="assets/card-acos.svg" alt="Record A: ACOS. Agent-native Android runtime. Rust, Android ART, bwrap." width="100%"></picture></a><br>
-<a href="https://github.com/Anurag-Raut/Gaten"><picture><source media="(max-width: 600px)" srcset="assets/card-gaten-m.svg"><img src="assets/card-gaten.svg" alt="Record B: Gaten. Offline Japanese reader for Android. Android, React Native, ML Kit, SQLite." width="100%"></picture></a><br>
-<a href="https://github.com/Anurag-Raut/tori"><picture><source media="(max-width: 600px)" srcset="assets/card-tori-m.svg"><img src="assets/card-tori.svg" alt="Record C: Tori. Multi-account switcher for AI coding CLIs. Go, Bubble Tea." width="100%"></picture></a><br>
-<a href="https://github.com/Anurag-Raut/Better-Redis"><picture><source media="(max-width: 600px)" srcset="assets/card-better-redis-m.svg"><img src="assets/card-better-redis.svg" alt="Record D: Better Redis. Experimental multithreaded key-value store. C++." width="100%"></picture></a>
+<a href="https://github.com/Anurag-Raut/ACOS"><picture><source media="(max-width: 600px)" srcset="assets/card-acos-m.svg"><img src="assets/card-acos.svg" alt="Record A: ACOS. Agent-native Android runtime. Runs stock ART and real APKs in an unprivileged sandbox, so 20+ parallel sessions fit in under 1 GiB instead of ~64 GiB of emulators. Stack: Rust · Android ART · bwrap." width="100%"></picture></a><br>
+<a href="https://github.com/Anurag-Raut/Gaten"><picture><source media="(max-width: 600px)" srcset="assets/card-gaten-m.svg"><img src="assets/card-gaten.svg" alt="Record B: Gaten. Tap a bubble, circle some Japanese text, get readings and meanings from an offline dictionary. One-tap Anki cards, optional WaniKani, no account, no server. Stack: Android · React Native · ML Kit · SQLite." width="100%"></picture></a><br>
+<a href="https://github.com/Anurag-Raut/tori"><picture><source media="(max-width: 600px)" srcset="assets/card-tori-m.svg"><img src="assets/card-tori.svg" alt="Record C: Tori. Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as tori-switch. Stack: Go · Bubble Tea." width="100%"></picture></a><br>
+<a href="https://github.com/Anurag-Raut/Better-Redis"><picture><source media="(max-width: 600px)" srcset="assets/card-better-redis-m.svg"><img src="assets/card-better-redis.svg" alt="Record D: Better Redis. Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything. Stack: C++." width="100%"></picture></a>
 
 <p align="right">
   <a href="https://github.com/Anurag-Raut/Gaten/stargazers"><img height="22" alt="Gaten stars" src="https://img.shields.io/github/stars/Anurag-Raut/Gaten?style=flat-square&logo=github&logoColor=dad4bb&label=Gaten&labelColor=4e4b42&color=dad4bb"></a>
@@ -42,9 +42,9 @@
 <summary><b>ARCHIVED RECORDS</b> · more things I've built</summary>
 <br>
 
-<a href="https://github.com/Anurag-Raut/ANDB"><picture><source media="(max-width: 600px)" srcset="assets/card-andb-m.svg"><img src="assets/card-andb.svg" alt="Record E: ANDB. SQL database written from scratch. C++, C." width="100%"></picture></a><br>
-<a href="https://github.com/Anurag-Raut/InterFiles"><picture><source media="(max-width: 600px)" srcset="assets/card-interfiles-m.svg"><img src="assets/card-interfiles.svg" alt="Record F: InterFiles. Distributed file system over raw TCP. Go, TCP." width="100%"></picture></a><br>
-<a href="https://github.com/Anurag-Raut/yubin.mail"><picture><source media="(max-width: 600px)" srcset="assets/card-smtp-m.svg"><img src="assets/card-smtp.svg" alt="Record G: SMTP server and client. RFC 5321 from scratch. Go." width="100%"></picture></a>
+<a href="https://github.com/Anurag-Raut/ANDB"><picture><source media="(max-width: 600px)" srcset="assets/card-andb-m.svg"><img src="assets/card-andb.svg" alt="Record E: ANDB. Relational, row-oriented SQL database written from scratch, with its own lexer, parser, tree-walking interpreter, B+ tree indexes and ACID transactions. Stack: C++ · C." width="100%"></picture></a><br>
+<a href="https://github.com/Anurag-Raut/InterFiles"><picture><source media="(max-width: 600px)" srcset="assets/card-interfiles-m.svg"><img src="assets/card-interfiles.svg" alt="Record F: InterFiles. Distributed file system over raw TCP: a master server handles coordination and peer discovery, and peers transfer files directly. Stack: Go · TCP." width="100%"></picture></a><br>
+<a href="https://github.com/Anurag-Raut/yubin.mail"><picture><source media="(max-width: 600px)" srcset="assets/card-smtp-m.svg"><img src="assets/card-smtp.svg" alt="Record G: SMTP server and client. SMTP (RFC 5321) implemented from scratch, with STARTTLS and basic authentication. Stack: Go." width="100%"></picture></a>
 
 </details>
 
