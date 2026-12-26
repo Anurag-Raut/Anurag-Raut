@@ -3,8 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Engineer at Fitmedik.</b> Outside work I build and learn about kernels, bootloaders,<br>
-  AI agents and Android apps, mostly in Rust, Go and C++.
+  <img src="assets/intro.svg" alt="Engineer at Fitmedik. Outside work I build and learn about kernels, bootloaders, AI agents and Android apps, mostly in Rust, Go and C++." width="100%">
 </p>
 
 <p align="center">
