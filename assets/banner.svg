@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="t">
+  <title id="t">YoRHa system header: unit Anurag Raut, engineer at Fitmedik</title>
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#dad4bb" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" fill="#1c1915"/>
+
+  <!-- slow scanline drift -->
+  <g>
+    <rect x="0" y="-8" width="1200" height="336" fill="url(#scan)"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 4" dur="0.6s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- frame and corner brackets -->
+  <rect x="16" y="16" width="1168" height="288" fill="none" stroke="#bab5a1" stroke-opacity="0.35"/>
+  <g stroke="#dad4bb" stroke-width="3" fill="none">
+    <path d="M16 46V16h30"/>
+    <path d="M1154 16h30v30"/>
+    <path d="M16 274v30h30"/>
+    <path d="M1154 304h30v-30"/>
+  </g>
+
+  <!-- top system bar -->
+  <rect x="48" y="40" width="1104" height="28" fill="#dad4bb"/>
+  <g font-family="'Courier New', Courier, monospace" font-size="13" font-weight="700" letter-spacing="3" fill="#1c1915">
+    <text x="62" y="59">YoRHa // UNIT SYSTEM</text>
+    <text x="1138" y="59" text-anchor="end">BLACK BOX: ONLINE ■</text>
+  </g>
+
+  <!-- title with rare glitch slices -->
+  <g font-family="'Bodoni Moda', Didot, 'Times New Roman', serif" font-size="84" font-weight="900" letter-spacing="2">
+    <text x="62" y="170" fill="#cd664d" opacity="0">ANURAG RAUT
+      <animate attributeName="opacity" values="0;0;0.8;0;0.6;0;0" keyTimes="0;0.93;0.94;0.95;0.96;0.97;1" dur="8s" repeatCount="indefinite"/>
+      <animate attributeName="x" values="62;62;68;62;57;62;62" keyTimes="0;0.93;0.94;0.95;0.96;0.97;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+    <text x="62" y="170" fill="#dad4bb">ANURAG RAUT</text>
+  </g>
+
+  <text x="64" y="208" font-family="'Courier New', Courier, monospace" font-size="18" letter-spacing="4" fill="#bab5a1">ENGINEER · FITMEDIK · SYSTEMS / ANDROID / AGENTS</text>
+
+  <!-- divider -->
+  <path d="M64 232H1136" stroke="#bab5a1" stroke-opacity="0.5"/>
+  <rect x="60" y="228" width="8" height="8" fill="#cd664d"/>
+
+  <!-- pod 042 log, one line at a time -->
+  <g font-family="'Courier New', Courier, monospace" font-size="17" fill="#dad4bb">
+    <text x="64" y="266" opacity="1">POD 042: UNIT ONLINE. ALL SYSTEMS NOMINAL. ▮
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="0s" repeatCount="indefinite"/>
+    </text>
+    <text x="64" y="266" opacity="0">POD 042: MISSION — RUN REAL ANDROID APKS ON LINUX. ▮
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="4s" repeatCount="indefinite"/>
+    </text>
+    <text x="64" y="266" opacity="0">POD 042: PROPOSAL — LEARN KERNELS, BOOTLOADERS, AGENTS. ▮
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="8s" repeatCount="indefinite"/>
+    </text>
+    <text x="64" y="266" opacity="0">GLORY TO MANKIND. ▮
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="12s" repeatCount="indefinite"/>
+    </text>
+  </g>
+
+  <!-- status blocks, right side -->
+  <g transform="translate(1000 258)" fill="#dad4bb">
+    <rect width="20" height="10"/><rect x="26" width="20" height="10"/><rect x="52" width="20" height="10"/><rect x="78" width="20" height="10" fill-opacity="0.25"/>
+  </g>
+</svg>
