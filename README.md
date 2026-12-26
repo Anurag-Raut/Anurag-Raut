@@ -30,12 +30,6 @@
 <a href="https://github.com/Anurag-Raut/tori"><picture><source media="(max-width: 600px)" srcset="assets/card-tori-m.svg"><img src="assets/card-tori.svg" alt="Record C: Tori. Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as tori-switch. Stack: Go · Bubble Tea." width="100%"></picture></a><br>
 <a href="https://github.com/Anurag-Raut/Better-Redis"><picture><source media="(max-width: 600px)" srcset="assets/card-better-redis-m.svg"><img src="assets/card-better-redis.svg" alt="Record D: Better Redis. Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything. Stack: C++." width="100%"></picture></a>
 
-<p align="right">
-  <a href="https://github.com/Anurag-Raut/Gaten/stargazers"><img height="22" alt="Gaten stars" src="https://img.shields.io/github/stars/Anurag-Raut/Gaten?style=flat-square&logo=github&logoColor=dad4bb&label=Gaten&labelColor=4e4b42&color=dad4bb"></a>
-  <a href="https://github.com/Anurag-Raut/tori/stargazers"><img height="22" alt="Tori stars" src="https://img.shields.io/github/stars/Anurag-Raut/tori?style=flat-square&logo=github&logoColor=dad4bb&label=Tori&labelColor=4e4b42&color=dad4bb"></a>
-  <a href="https://github.com/Anurag-Raut/Better-Redis/stargazers"><img height="22" alt="Better Redis stars" src="https://img.shields.io/github/stars/Anurag-Raut/Better-Redis?style=flat-square&logo=github&logoColor=dad4bb&label=Better%20Redis&labelColor=4e4b42&color=dad4bb"></a>
-</p>
-
 <details>
 <summary><b>ARCHIVED RECORDS</b> · more things I've built</summary>
 <br>

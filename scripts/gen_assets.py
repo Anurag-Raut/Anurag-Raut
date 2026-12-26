@@ -2,12 +2,19 @@
 
 Usage: pip install fonttools && python3 scripts/gen_assets.py
 
+Star counts come from the GitHub API at build time. .github/workflows/update-stars.yml
+runs this script daily to keep them current.
+
 Text is drawn as font outlines, so it looks the same on every device. Images named
 *-m.svg are the phone versions. The bundled fonts hold only Latin letters, kana and the
 kanji in use. For other characters, use the full Zen Kaku Gothic New from Google Fonts.
 """
+import json
+import os
 from html import escape
+from math import cos, pi, sin
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
@@ -29,13 +36,13 @@ UNIT = [("DESIGNATION", "Anurag Raut"), ("AFFILIATION", "Fitmedik"), ("SPECIALTY
 CHIPS = [("Rust", "LANG"), ("Go", "LANG"), ("C++", "LANG"), ("Neovim", "EDITOR"),
          ("Android", "PLATFORM"), ("React Native", "MOBILE"), ("Linux", "OS")]
 PROJECTS = [
-    ("acos", "A", "ACOS", "Agent-native Android runtime. Runs stock ART and real APKs in an unprivileged sandbox, so 20+ parallel sessions fit in under 1 GiB instead of ~64 GiB of emulators.", "Rust · Android ART · bwrap"),
-    ("gaten", "B", "Gaten", "Tap a bubble, circle some Japanese text, get readings and meanings from an offline dictionary. One-tap Anki cards, optional WaniKani, no account, no server.", "Android · React Native · ML Kit · SQLite"),
-    ("tori", "C", "Tori", "Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as tori-switch.", "Go · Bubble Tea"),
-    ("better-redis", "D", "Better Redis", "Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything.", "C++"),
-    ("andb", "E", "ANDB", "Relational, row-oriented SQL database written from scratch, with its own lexer, parser, tree-walking interpreter, B+ tree indexes and ACID transactions.", "C++ · C"),
-    ("interfiles", "F", "InterFiles", "Distributed file system over raw TCP: a master server handles coordination and peer discovery, and peers transfer files directly.", "Go · TCP"),
-    ("smtp", "G", "SMTP server and client", "SMTP (RFC 5321) implemented from scratch, with STARTTLS and basic authentication.", "Go"),
+    ("acos", "ACOS", "A", "ACOS", "Agent-native Android runtime. Runs stock ART and real APKs in an unprivileged sandbox, so 20+ parallel sessions fit in under 1 GiB instead of ~64 GiB of emulators.", "Rust · Android ART · bwrap"),
+    ("gaten", "Gaten", "B", "Gaten", "Tap a bubble, circle some Japanese text, get readings and meanings from an offline dictionary. One-tap Anki cards, optional WaniKani, no account, no server.", "Android · React Native · ML Kit · SQLite"),
+    ("tori", "tori", "C", "Tori", "Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as tori-switch.", "Go · Bubble Tea"),
+    ("better-redis", "Better-Redis", "D", "Better Redis", "Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything.", "C++"),
+    ("andb", "ANDB", "E", "ANDB", "Relational, row-oriented SQL database written from scratch, with its own lexer, parser, tree-walking interpreter, B+ tree indexes and ACID transactions.", "C++ · C"),
+    ("interfiles", "InterFiles", "F", "InterFiles", "Distributed file system over raw TCP: a master server handles coordination and peer discovery, and peers transfer files directly.", "Go · TCP"),
+    ("smtp", "yubin.mail", "G", "SMTP server and client", "SMTP (RFC 5321) implemented from scratch, with STARTTLS and basic authentication.", "Go"),
 ]
 
 
@@ -148,6 +155,27 @@ def frame(w, h, inset, arm):
             + f'<path d="M{a} {a + arm}V{a}h{arm}M{r - arm} {a}h{arm}v{arm}M{a} {b - arm}v{arm}h{arm}M{r - arm} {b}h{arm}v{-arm}" stroke="{BEIGE}" stroke-width="3" fill="none"/>')
 
 
+def fetch_stars(repo):
+    token = os.environ.get("GITHUB_TOKEN")
+    request = Request(f"https://api.github.com/repos/Anurag-Raut/{repo}",
+                      headers={"Authorization": f"Bearer {token}"} if token else {})
+    with urlopen(request, timeout=20) as response:
+        return json.load(response)["stargazers_count"]
+
+
+def star_tag(x, y, stars, size):
+    """Dark tag with a star and the count, for use after a title. y is the title baseline."""
+    if not stars:
+        return ""
+    h, r = size * 1.6, size * 0.55
+    top, cx = y - size * 1.4, x + size * 1.05
+    points = " ".join(f"{cx + (r if i % 2 == 0 else r * 0.42) * sin(i * pi / 5):.1f},"
+                      f"{top + h / 2 - (r if i % 2 == 0 else r * 0.42) * cos(i * pi / 5):.1f}" for i in range(10))
+    return (rect(round(x), round(top, 1), size * 2.4 + measure(str(stars), size, BLACK_FACE), round(h, 1), DARK)
+            + f'<polygon points="{points}" fill="{BEIGE}"/>'
+            + text(x + size * 1.9, round(top + h / 2 + size * 0.36, 1), str(stars), size, BEIGE, BLACK_FACE))
+
+
 def advance_marker(x, y):
     return (f'<path d="M{x} {y}l10 12l10 -12z" fill="{DARK}"><animate attributeName="opacity" values="1;1;0;0" '
             'keyTimes="0;0.5;0.5;1" dur="1.2s" repeatCount="indefinite"/></path>')
@@ -212,13 +240,14 @@ for n, (label, value) in enumerate(UNIT):
 save("unit-m.svg", 400, 388, body, UNIT_ALT)
 
 # ------------------------------ project cards ------------------------------
-for key, letter, name, desc, stack in PROJECTS:
+for key, repo, letter, name, desc, stack in PROJECTS:
+    stars = fetch_stars(repo)
     alt = f"Record {letter}: {name}. {desc} Stack: {stack}."
     lines = wrap(desc, 710, 19)
     assert len(lines) <= 3, f"{name}: description needs {len(lines)} lines, the desktop card fits 3"
     body = panel(0, 0, 1190, 160) + rect(0, 0, 92, 160, DARK)
     body += text(46, 32, "RECORD", 12, SAND, BLACK_FACE, "middle", 2) + text(46, 112, letter, 68, BEIGE, BLACK_FACE, "middle")
-    body += text(118, 44, name, 30, INK, BLACK_FACE) + dotted(118, 830, 60)
+    body += text(118, 44, name, 30, INK, BLACK_FACE) + star_tag(118 + measure(name, 30, BLACK_FACE) + 18, 44, stars, 17) + dotted(118, 830, 60)
     body += "".join(text(118, 88 + i * 25, line, 19, INK) for i, line in enumerate(lines))
     body += f'<path d="M850 18V142" stroke="{DARK}" stroke-opacity="0.5"/>' + text(874, 38, "STACK", 14, DARK, BLACK_FACE, spacing=3)
     for i, item in enumerate(stack.split(" · ")):
@@ -232,7 +261,7 @@ for key, letter, name, desc, stack in PROJECTS:
     body = panel(0, 0, 392, h, 5) + rect(0, 0, 392, 30, DARK)
     body += text(16, 20, f"RECORD {letter}", 12, BEIGE, BLACK_FACE, spacing=3)
     body += text(362, 20, "OPEN", 12, SAND, BLACK_FACE, "end", 2) + arrow(368, 20, 9, SAND)
-    body += text(16, 62, name, 25, INK, BLACK_FACE) + dotted(16, 376, 75)
+    body += text(16, 62, name, 25, INK, BLACK_FACE) + star_tag(16 + measure(name, 25, BLACK_FACE) + 14, 62, stars, 14) + dotted(16, 376, 75)
     body += "".join(text(16, 98 + i * 21, line, 14.5, INK) for i, line in enumerate(lines))
     body += text(16, stack_y, "STACK", 11, DARK, BLACK_FACE, spacing=2)
     body += "".join(text(16, stack_y + 20 + i * 19, line, 14, INK, BLACK_FACE) for i, line in enumerate(stack_lines))
