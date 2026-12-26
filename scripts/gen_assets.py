@@ -1,200 +1,256 @@
-"""Generates the SVG assets used by README.md. Usage: python3 scripts/gen_assets.py assets"""
-import sys
-import textwrap
+"""Generates every SVG in assets/ for README.md.
+
+Usage: pip install fonttools && python3 scripts/gen_assets.py
+
+Text is drawn as font outlines, so it looks the same on every device. Images named
+*-m.svg are the phone versions. The bundled fonts hold only Latin letters, kana and the
+kanji in use. For other characters, use the full Zen Kaku Gothic New from Google Fonts.
+"""
 from html import escape
+from pathlib import Path
 
-OUT = sys.argv[1]
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.ttLib import TTFont
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "assets"
 BEIGE, SAND, DARK, INK, RED, BLACK = "#dad4bb", "#bab5a1", "#4e4b42", "#2f2c25", "#cd664d", "#1c1915"
-SERIF = "'Bodoni Moda','Didot','Bodoni 72','Playfair Display','Times New Roman',serif"
-MONO = "'Courier New',Courier,'DejaVu Sans Mono',monospace"
 
-HATCH = f"""<pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="{DARK}" fill-opacity="0.55"/></pattern>"""
-
-
-def svg(name, w, h, body, title):
-    with open(f"{OUT}/{name}", "w") as f:
-        f.write(
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)}">\n'
-            f"<title>{escape(title)}</title>\n<defs>{HATCH}</defs>\n{body}\n</svg>\n"
-        )
-
-
-def panel(x, y, w, h, fill=BEIGE, shadow=6):
-    return (
-        f'<rect x="{x+shadow}" y="{y+shadow}" width="{w}" height="{h}" fill="{DARK}" fill-opacity="0.55"/>'
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
-    )
-
-
-def text(x, y, s, size, fill, family=MONO, weight=400, anchor="start", spacing=0):
-    return (
-        f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{weight}" '
-        f'fill="{fill}" text-anchor="{anchor}" letter-spacing="{spacing}">{escape(s)}</text>'
-    )
-
-
-# ---- section headers ----
-headers = [("unit", "UNIT DESIGNATION"), ("missions", "CURRENT MISSIONS"), ("log", "MISSION LOG"),
+# --------------------------------- content ---------------------------------
+HEADERS = [("unit", "UNIT DESIGNATION"), ("missions", "CURRENT MISSIONS"), ("log", "MISSION LOG"),
            ("chips", "EQUIPPED PLUG-IN CHIPS"), ("comms", "TRANSMISSION CHANNELS")]
-for i, (key, label) in enumerate(headers, 1):
-    body = (
-        panel(0, 0, 1192, 38, shadow=5)
-        + f'<rect width="46" height="38" fill="{DARK}"/><rect x="17" y="13" width="12" height="12" fill="{BEIGE}"/>'
-        + text(68, 27, label, 22, INK, SERIF, 800, spacing=4)
-        + '<rect x="790" y="10" width="170" height="18" fill="url(#h)"/>'
-        + text(1168, 25, f"SECTION {i:02d} / {len(headers):02d}", 14, DARK, weight=700, anchor="end", spacing=3)
-    )
-    svg(f"h-{key}.svg", 1200, 46, body, label)
-
-# ---- unit status panel ----
-cells = [("DESIGNATION", "Anurag Raut"), ("AFFILIATION", "Fitmedik"), ("SPECIALTY", "Systems, Android, AI agents"),
-         ("PRIMARY LANGUAGES", "Rust · Go · C++"), ("LOCATION", "Mumbai"),
-         ("LANGUAGE MODULE · IN PROGRESS", "日本語、ちょっとだけ話せます")]
-body = f'<rect width="260" height="34" fill="{DARK}"/>' + text(20, 22, "UNIT DATA", 13, BEIGE, weight=700, spacing=4)
-body += panel(0, 34, 1190, 234)
-for n, (label, value) in enumerate(cells):
-    x, y = 40 + (n % 2) * 590, 76 + (n // 2) * 66
-    body += text(x, y, label, 14, DARK, weight=700, spacing=3)
-    body += text(x, y + 29, value, 24, INK, SERIF, 700)
-    body += f'<path d="M{x} {y+40}H{x+520}" stroke="{DARK}" stroke-opacity="0.6" stroke-dasharray="2 4"/>'
-svg("unit.svg", 1200, 276, body, "Unit data: " + "; ".join(f"{a}: {b}" for a, b in cells))
-
-# ---- plug-in chips (8 slots, last one empty) ----
-chips = [("Rust", "LANG"), ("Go", "LANG"), ("C++", "LANG"), ("Neovim", "EDITOR"),
+INTRO_LEAD = "Engineer at Fitmedik."
+INTRO = "Outside work I build and learn about kernels, bootloaders, AI agents and Android apps, mostly in Rust, Go and C++."
+POD_LINES = ["POD 042: Unit online. All systems nominal.", "POD 042: Mission. Run real Android APKs on Linux.",
+             "POD 042: Proposal. Learn kernels and bootloaders.", "POD 042: Standing by for transmission."]
+UNIT = [("DESIGNATION", "Anurag Raut"), ("AFFILIATION", "Fitmedik"), ("SPECIALTY", "Systems, Android, AI agents"),
+        ("PRIMARY LANGUAGES", "Rust · Go · C++"), ("LOCATION", "Mumbai"),
+        ("LANGUAGE MODULE · IN PROGRESS", "日本語、ちょっとだけ話せます")]
+CHIPS = [("Rust", "LANG"), ("Go", "LANG"), ("C++", "LANG"), ("Neovim", "EDITOR"),
          ("Android", "PLATFORM"), ("React Native", "MOBILE"), ("Linux", "OS")]
-body = ""
-for n in range(8):
-    x, y = (n % 4) * 302, (n // 4) * 62
-    if n < len(chips):
-        name, kind = chips[n]
-        body += panel(x, y, 282, 44, shadow=5)
-        body += f'<rect x="{x}" y="{y}" width="44" height="44" fill="{DARK}"/>'
-        body += f'<path d="M{x+22} {y+14}l8 8l-8 8l-8 -8z" fill="{BEIGE}"/>'
-        body += text(x + 58, y + 28, name, 18, INK, weight=700)
-        body += text(x + 268, y + 27, kind, 12, DARK, weight=700, anchor="end", spacing=2)
-    else:
-        body += f'<rect x="{x}" y="{y}" width="282" height="44" fill="none" stroke="{SAND}" stroke-opacity="0.5" stroke-dasharray="4 4"/>'
-        body += text(x + 141, y + 28, "EMPTY SLOT", 13, SAND, anchor="middle", spacing=3).replace("<text", '<text fill-opacity="0.6"')
-svg("chips.svg", 1200, 116, body, "Equipped plug-in chips: " + ", ".join(n for n, _ in chips))
-
-# ---- project cards ----
-projects = [
-    ("acos", "A", "ACOS", "Agent-native Android runtime. Runs stock ART and real APKs in an unprivileged sandbox, so 20+ parallel sessions fit in under 1 GiB instead of ~64 GiB of emulators.", "Rust · Android ART · bwrap", "github.com/Anurag-Raut/ACOS"),
-    ("gaten", "B", "Gaten", "Tap a bubble, circle some Japanese text, get readings and meanings from an offline dictionary. One-tap Anki cards, optional WaniKani, no account, no server.", "Android · React Native · ML Kit · SQLite", "github.com/Anurag-Raut/Gaten"),
-    ("tori", "C", "Tori", "Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as tori-switch.", "Go · Bubble Tea", "github.com/Anurag-Raut/tori"),
-    ("better-redis", "D", "Better Redis", "Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything.", "C++", "github.com/Anurag-Raut/Better-Redis"),
-    ("andb", "E", "ANDB", "Relational, row-oriented SQL database written from scratch, with its own lexer, parser, tree-walking interpreter, B+ tree indexes and ACID transactions.", "C++ · C", "github.com/Anurag-Raut/ANDB"),
-    ("interfiles", "F", "InterFiles", "Distributed file system over raw TCP: a master server handles coordination and peer discovery, and peers transfer files directly.", "Go · TCP", "github.com/Anurag-Raut/InterFiles"),
-    ("smtp", "G", "SMTP server and client", "SMTP (RFC 5321) implemented from scratch, with STARTTLS and basic authentication.", "Go", "github.com/Anurag-Raut/yubin.mail"),
+PROJECTS = [
+    ("acos", "A", "ACOS", "Agent-native Android runtime. Runs stock ART and real APKs in an unprivileged sandbox, so 20+ parallel sessions fit in under 1 GiB instead of ~64 GiB of emulators.", "Rust · Android ART · bwrap"),
+    ("gaten", "B", "Gaten", "Tap a bubble, circle some Japanese text, get readings and meanings from an offline dictionary. One-tap Anki cards, optional WaniKani, no account, no server.", "Android · React Native · ML Kit · SQLite"),
+    ("tori", "C", "Tori", "Switch between multiple Claude Code, Codex CLI and Antigravity accounts from your terminal, with live quota bars. On npm as tori-switch.", "Go · Bubble Tea"),
+    ("better-redis", "D", "Better Redis", "Experimental multithreaded key-value store: sharded keyspace and a hash table that grows one segment at a time instead of rehashing everything.", "C++"),
+    ("andb", "E", "ANDB", "Relational, row-oriented SQL database written from scratch, with its own lexer, parser, tree-walking interpreter, B+ tree indexes and ACID transactions.", "C++ · C"),
+    ("interfiles", "F", "InterFiles", "Distributed file system over raw TCP: a master server handles coordination and peer discovery, and peers transfer files directly.", "Go · TCP"),
+    ("smtp", "G", "SMTP server and client", "SMTP (RFC 5321) implemented from scratch, with STARTTLS and basic authentication.", "Go"),
 ]
-for key, letter, name, desc, stack, url in projects:
-    body = panel(0, 0, 1190, 132)
-    body += f'<rect width="92" height="132" fill="{DARK}"/>'
-    body += text(46, 26, "RECORD", 11, SAND, weight=700, anchor="middle", spacing=3)
-    body += text(46, 92, letter, 64, BEIGE, SERIF, 800, anchor="middle")
-    body += text(118, 44, name, 30, INK, SERIF, 800)
-    body += f'<path d="M118 58H830" stroke="{DARK}" stroke-opacity="0.6" stroke-dasharray="2 4"/>'
-    for i, line in enumerate(textwrap.wrap(desc, 66)):
-        body += text(118, 82 + i * 22, line, 17, INK)
-    body += f'<path d="M850 16V116" stroke="{DARK}" stroke-opacity="0.5"/>'
-    body += text(874, 42, "STACK", 13, DARK, weight=700, spacing=3)
+
+
+# --------------------------------- drawing ---------------------------------
+class Face:
+    def __init__(self, key, filename):
+        font = TTFont(HERE / "fonts" / filename)
+        self.key, self.cmap, self.glyphs = key, font.getBestCmap(), font.getGlyphSet()
+        self.upem = font["head"].unitsPerEm
+
+
+MEDIUM, BLACK_FACE = Face("m", "ZenKakuGothicNew-Medium.ttf"), Face("b", "ZenKakuGothicNew-Black.ttf")
+used_glyphs = {}  # glyph id -> outline, collected per SVG and reset by save()
+
+
+def measure(s, size, face=MEDIUM, spacing=0):
+    return sum(face.glyphs[face.cmap[ord(c)]].width for c in s) * size / face.upem + spacing * (len(s) - 1)
+
+
+def text(x, y, s, size, fill, face=MEDIUM, anchor="start", spacing=0):
+    """Draws s as outlines. Each glyph is stored once per SVG and reused with <use>."""
+    width = measure(s, size, face, spacing)
+    x -= {"start": 0, "middle": width / 2, "end": width}[anchor]
+    scale, pen_x, uses = size / face.upem, 0, ""
+    for c in s:
+        glyph = face.glyphs[face.cmap[ord(c)]]
+        if c != " ":
+            gid = f"{face.key}{ord(c):x}"
+            if gid not in used_glyphs:
+                pen = SVGPathPen(face.glyphs, ntos=lambda v: str(round(v)))
+                glyph.draw(pen)
+                used_glyphs[gid] = pen.getCommands()
+            uses += f'<use href="#{gid}" x="{round(pen_x)}"/>'
+        pen_x += glyph.width + spacing / scale
+    return f'<g fill="{fill}" transform="translate({x:.1f} {y}) scale({scale:.5f} {-scale:.5f})">{uses}</g>'
+
+
+def wrap(s, width, size, face=MEDIUM):
+    """Breaks s on spaces so each line fits width, using the real glyph widths."""
+    lines = [""]
+    for word in s.split(" "):
+        candidate = f"{lines[-1]} {word}".strip()
+        if measure(candidate, size, face) <= width:
+            lines[-1] = candidate
+        else:
+            lines.append(word)
+    return lines
+
+
+def save(name, w, h, body, title):
+    glyphs = "".join(f'<path id="{gid}" d="{d}"/>' for gid, d in used_glyphs.items())
+    used_glyphs.clear()
+    (OUT / name).write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)}">\n'
+        f"<title>{escape(title)}</title>\n<defs>{glyphs}"
+        f'<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="{DARK}" fill-opacity="0.55"/></pattern>'
+        f'<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="{BEIGE}" fill-opacity="0.05"/></pattern>'
+        f"</defs>\n{body}\n</svg>\n")
+
+
+def rect(x, y, w, h, fill, extra=""):
+    return f'<rect x="{x}" y="{y}" width="{w:g}" height="{h}" fill="{fill}" {extra}/>'
+
+
+def panel(x, y, w, h, shadow=6):
+    return rect(x + shadow, y + shadow, w, h, DARK, 'fill-opacity="0.55"') + rect(x, y, w, h, BEIGE)
+
+
+def dotted(x1, x2, y):
+    return f'<path d="M{x1} {y}H{x2}" stroke="{DARK}" stroke-opacity="0.6" stroke-dasharray="2 4"/>'
+
+
+def arrow(x, y, size, fill):
+    return f'<path d="M{x} {y - size}l{size} {size / 2}l{-size} {size / 2}z" fill="{fill}"/>'
+
+
+def diamond(cx, cy, r):
+    return f'<path d="M{cx} {cy - r}l{r} {r}l{-r} {r}l{-r} {-r}z" fill="{BEIGE}"/>'
+
+
+def tab(label, size, h):
+    """Dark tab that is always wide enough for its label."""
+    return (rect(0, 0, round(measure(label, size, BLACK_FACE, 3)) + 44, h, DARK)
+            + text(20, h / 2 + size * 0.37, label, size, BEIGE, BLACK_FACE, spacing=3))
+
+
+def pod_log(x, y, size):
+    """One Pod 042 line at a time, 4 seconds each, with a block cursor."""
+    out = ""
+    for i, line in enumerate(POD_LINES):
+        cursor = rect(round(x + measure(line, size) + 8), y - size * 0.8, size * 0.5, size * 0.95, BEIGE)
+        out += (f'<g opacity="{int(i == 0)}">{text(x, y, line, size, BEIGE)}{cursor}'
+                f'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="{i * 4}s" repeatCount="indefinite"/></g>')
+    return out
+
+
+def title_line(x, y, s, size):
+    """Banner title with a short red glitch behind it every 8 seconds."""
+    return (f'<g opacity="0">{text(x, y, s, size, RED, BLACK_FACE, spacing=2)}'
+            '<animate attributeName="opacity" values="0;0;0.8;0;0.6;0;0" keyTimes="0;0.93;0.94;0.95;0.96;0.97;1" dur="8s" repeatCount="indefinite"/>'
+            '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;6 0;0 0;-5 0;0 0;0 0" keyTimes="0;0.93;0.94;0.95;0.96;0.97;1" dur="8s" repeatCount="indefinite"/></g>'
+            + text(x, y, s, size, BEIGE, BLACK_FACE, spacing=2))
+
+
+def frame(w, h, inset, arm):
+    a, r, b = inset, w - inset, h - inset
+    return (rect(0, 0, w, h, BLACK)
+            + f'<g>{rect(0, -8, w, h + 16, "url(#scan)")}<animateTransform attributeName="transform" type="translate" values="0 0;0 4" dur="0.6s" repeatCount="indefinite"/></g>'
+            + rect(a, a, w - 2 * a, h - 2 * a, "none", f'stroke="{SAND}" stroke-opacity="0.35"')
+            + f'<path d="M{a} {a + arm}V{a}h{arm}M{r - arm} {a}h{arm}v{arm}M{a} {b - arm}v{arm}h{arm}M{r - arm} {b}h{arm}v{-arm}" stroke="{BEIGE}" stroke-width="3" fill="none"/>')
+
+
+def advance_marker(x, y):
+    return (f'<path d="M{x} {y}l10 12l10 -12z" fill="{DARK}"><animate attributeName="opacity" values="1;1;0;0" '
+            'keyTimes="0;0.5;0.5;1" dur="1.2s" repeatCount="indefinite"/></path>')
+
+
+# --------------------------------- banner ---------------------------------
+BANNER_ALT = "YoRHa system header: unit Anurag Raut"
+body = frame(1200, 320, 16, 30) + rect(48, 40, 1104, 30, BEIGE)
+body += text(62, 60, "YoRHa // UNIT SYSTEM", 14, BLACK, BLACK_FACE, spacing=3)
+body += text(1118, 60, "BLACK BOX: ONLINE", 14, BLACK, BLACK_FACE, "end", 3) + rect(1127, 50, 10, 10, BLACK)
+body += title_line(60, 164, "ANURAG RAUT", 84)
+body += text(64, 206, "SYSTEMS / ANDROID / AI AGENTS", 20, SAND, spacing=5)
+body += f'<path d="M64 232H1136" stroke="{SAND}" stroke-opacity="0.5"/>' + rect(60, 228, 8, 8, RED)
+body += pod_log(64, 270, 20)
+body += "".join(rect(1034 + i * 26, 258, 20, 10, BEIGE, 'fill-opacity="0.25"' if i == 3 else "") for i in range(4))
+save("banner.svg", 1200, 320, body, BANNER_ALT)
+
+body = frame(400, 250, 8, 18) + rect(20, 20, 360, 26, BEIGE)
+body += text(30, 37, "YoRHa // UNIT SYSTEM", 11, BLACK, BLACK_FACE, spacing=2)
+body += text(354, 37, "ONLINE", 11, BLACK, BLACK_FACE, "end", 2) + rect(361, 29, 8, 8, BLACK)
+body += title_line(28, 102, "ANURAG", 52) + title_line(28, 154, "RAUT", 52)
+body += text(30, 184, "SYSTEMS / ANDROID / AI AGENTS", 13, SAND, spacing=2.5)
+body += f'<path d="M30 201H370" stroke="{SAND}" stroke-opacity="0.5"/>' + rect(26, 197, 8, 8, RED)
+body += pod_log(30, 225, 13)
+save("banner-m.svg", 400, 250, body, BANNER_ALT)
+
+# ----------------------------- section headers -----------------------------
+for i, (key, label) in enumerate(HEADERS, 1):
+    body = panel(0, 0, 1192, 40, 5) + rect(0, 0, 46, 40, DARK) + rect(17, 14, 12, 12, BEIGE)
+    body += text(66, 28, label, 22, INK, BLACK_FACE, spacing=4) + rect(790, 11, 170, 18, "url(#hatch)")
+    body += text(1168, 26, f"SECTION {i:02d} / {len(HEADERS):02d}", 15, DARK, BLACK_FACE, "end", 3)
+    save(f"h-{key}.svg", 1200, 48, body, label)
+
+    body = panel(0, 0, 392, 34, 4) + rect(0, 0, 38, 34, DARK) + rect(14, 12, 10, 10, BEIGE)
+    body += text(52, 23, label, 16, INK, BLACK_FACE, spacing=2)
+    save(f"h-{key}-m.svg", 400, 40, body, label)
+
+# --------------------------------- intro ---------------------------------
+for name, w, size, lead, step, tab_size, tab_h, pad in [("intro.svg", 1200, 21, 26, 34, 14, 34, 36),
+                                                       ("intro-m.svg", 400, 16, 19, 25, 11, 30, 18)]:
+    lines = wrap(INTRO, w - 10 - 2 * pad - 30, size)
+    h = 30 + step * (len(lines) + 1) + 16
+    body = tab("UNIT PROFILE", tab_size, tab_h) + panel(0, tab_h, w - 10, h)
+    body += text(pad, tab_h + step + 8, INTRO_LEAD, lead, INK, BLACK_FACE)
+    for i, line in enumerate(lines):
+        body += text(pad, tab_h + step * (i + 2) + 12, line, size, INK)
+    body += advance_marker(w - 44, tab_h + h - 24)
+    save(name, w, tab_h + h + 8, body, f"{INTRO_LEAD} {INTRO}")
+
+# ------------------------------- unit panel -------------------------------
+UNIT_ALT = "Unit data. " + ". ".join(f"{a.capitalize()}: {b}" for a, b in UNIT)
+body = tab("UNIT DATA", 14, 34) + panel(0, 34, 1190, 244)
+for n, (label, value) in enumerate(UNIT):
+    x, y = 40 + (n % 2) * 590, 76 + (n // 2) * 70
+    body += text(x, y, label, 14, DARK, BLACK_FACE, spacing=3) + text(x, y + 32, value, 24, INK, BLACK_FACE) + dotted(x, x + 520, y + 45)
+save("unit.svg", 1200, 286, body, UNIT_ALT)
+
+body = tab("UNIT DATA", 11, 30) + panel(0, 30, 392, 350, 5)
+for n, (label, value) in enumerate(UNIT):
+    y = 58 + n * 56
+    body += text(18, y, label, 11, DARK, BLACK_FACE, spacing=2) + text(18, y + 25, value, 19, INK, BLACK_FACE) + dotted(18, 374, y + 35)
+save("unit-m.svg", 400, 388, body, UNIT_ALT)
+
+# ------------------------------ project cards ------------------------------
+for key, letter, name, desc, stack in PROJECTS:
+    alt = f"Record {letter}: {name}. {desc} Stack: {stack}."
+    lines = wrap(desc, 710, 19)
+    assert len(lines) <= 3, f"{name}: description needs {len(lines)} lines, the desktop card fits 3"
+    body = panel(0, 0, 1190, 160) + rect(0, 0, 92, 160, DARK)
+    body += text(46, 32, "RECORD", 12, SAND, BLACK_FACE, "middle", 2) + text(46, 112, letter, 68, BEIGE, BLACK_FACE, "middle")
+    body += text(118, 44, name, 30, INK, BLACK_FACE) + dotted(118, 830, 60)
+    body += "".join(text(118, 88 + i * 25, line, 19, INK) for i, line in enumerate(lines))
+    body += f'<path d="M850 18V142" stroke="{DARK}" stroke-opacity="0.5"/>' + text(874, 38, "STACK", 14, DARK, BLACK_FACE, spacing=3)
     for i, item in enumerate(stack.split(" · ")):
-        body += text(874, 64 + i * 20, "▸ " + item, 16, INK, weight=700)
-    body += text(1166, 22, "OPEN ▸", 13, DARK, weight=700, anchor="end", spacing=2)
-    svg(f"card-{key}.svg", 1200, 140, body, f"Record {letter}: {name}. {desc} Stack: {stack}.")
+        body += arrow(874, 65 + i * 24, 9, DARK) + text(892, 66 + i * 24, item, 18, INK, BLACK_FACE)
+    body += text(1150, 38, "OPEN", 14, DARK, BLACK_FACE, "end", 2) + arrow(1158, 38, 10, DARK)
+    save(f"card-{key}.svg", 1200, 170, body, alt)
 
-# ---- intro dialogue box ----
-lines = ["Engineer at Fitmedik. Outside work I build and learn about kernels, bootloaders,",
-         "AI agents and Android apps, mostly in Rust, Go and C++."]
-body = f'<rect width="300" height="34" fill="{DARK}"/>' + text(20, 22, "UNIT PROFILE // TRANSMISSION", 13, BEIGE, weight=700, spacing=3)
-body += panel(0, 34, 1190, 116)
-for i, line in enumerate(lines):
-    body += text(595, 88 + i * 34, line, 21, INK, anchor="middle", weight=700 if i == 0 else 400)
-body += f'<path d="M1150 122l10 12l10 -12z" fill="{DARK}"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.2s" repeatCount="indefinite"/></path>'
-svg("intro.svg", 1200, 160, body, " ".join(lines))
+    lines, stack_lines = wrap(desc, 356, 14.5), wrap(stack, 356, 14, BLACK_FACE)
+    stack_y = 98 + len(lines) * 21 + 8
+    h = stack_y + 22 + len(stack_lines) * 19
+    body = panel(0, 0, 392, h, 5) + rect(0, 0, 392, 30, DARK)
+    body += text(16, 20, f"RECORD {letter}", 12, BEIGE, BLACK_FACE, spacing=3)
+    body += text(362, 20, "OPEN", 12, SAND, BLACK_FACE, "end", 2) + arrow(368, 20, 9, SAND)
+    body += text(16, 62, name, 25, INK, BLACK_FACE) + dotted(16, 376, 75)
+    body += "".join(text(16, 98 + i * 21, line, 14.5, INK) for i, line in enumerate(lines))
+    body += text(16, stack_y, "STACK", 11, DARK, BLACK_FACE, spacing=2)
+    body += "".join(text(16, stack_y + 20 + i * 19, line, 14, INK, BLACK_FACE) for i, line in enumerate(stack_lines))
+    save(f"card-{key}-m.svg", 400, h + 10, body, alt)
 
-
-# =================== MOBILE VARIANTS (viewBox 400 wide, served via <picture> max-width:600px) ===================
-def lines_for(s, width):
-    return textwrap.wrap(s, width)
-
-
-# banner
-pods = ["POD 042: UNIT ONLINE. ALL SYSTEMS NOMINAL.", "POD 042: RUN REAL ANDROID APKS ON LINUX.",
-        "POD 042: LEARN KERNELS, BOOTLOADERS, AGENTS.", "POD 042: STANDING BY FOR TRANSMISSION."]
-body = f'<rect width="400" height="250" fill="{BLACK}"/>'
-body += f'<rect x="8" y="8" width="384" height="234" fill="none" stroke="{SAND}" stroke-opacity="0.35"/>'
-body += f'<g stroke="{BEIGE}" stroke-width="3" fill="none"><path d="M8 26V8h18"/><path d="M374 8h18v18"/><path d="M8 224v18h18"/><path d="M374 242h18v-18"/></g>'
-body += f'<rect x="20" y="20" width="360" height="24" fill="{BEIGE}"/>'
-body += text(30, 36, "YoRHa // UNIT SYSTEM", 11, BLACK, weight=700, spacing=2)
-body += text(370, 36, "ONLINE ■", 11, BLACK, weight=700, anchor="end", spacing=2)
-body += text(28, 104, "ANURAG", 52, BEIGE, SERIF, 900, spacing=1)
-body += text(28, 154, "RAUT", 52, BEIGE, SERIF, 900, spacing=1)
-body += text(30, 182, "ENGINEER · FITMEDIK", 13, SAND, spacing=3)
-body += text(30, 200, "SYSTEMS / ANDROID / AGENTS", 13, SAND, spacing=3)
-body += f'<path d="M30 212H370" stroke="{SAND}" stroke-opacity="0.5"/><rect x="26" y="208" width="8" height="8" fill="{RED}"/>'
-for i, p in enumerate(pods):
-    body += (f'<text x="30" y="232" font-family="{MONO}" font-size="12" fill="{BEIGE}" opacity="{1 if i == 0 else 0}">{escape(p)} ▮'
-             f'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.25;1" dur="16s" begin="{i*4}s" repeatCount="indefinite"/></text>')
-svg("banner-m.svg", 400, 250, body, "YoRHa system header: unit Anurag Raut, engineer at Fitmedik.")
-
-# section headers
-for key, label in headers:
-    body = (panel(0, 0, 392, 32, shadow=4)
-            + f'<rect width="38" height="32" fill="{DARK}"/><rect x="14" y="10" width="11" height="11" fill="{BEIGE}"/>'
-            + text(52, 22, label, 16, INK, SERIF, 800, spacing=2))
-    svg(f"h-{key}-m.svg", 400, 40, body, label)
-
-# intro dialogue
-intro_text = " ".join(lines)
-wrapped = lines_for(intro_text, 34)
-h = 34 + 24 + len(wrapped) * 24 + 22
-body = f'<rect width="250" height="30" fill="{DARK}"/>' + text(14, 20, "UNIT PROFILE // TRANSMISSION", 10, BEIGE, weight=700, spacing=1)
-body += panel(0, 30, 392, h - 36)
-for i, line in enumerate(wrapped):
-    body += text(18, 62 + i * 24, line, 15, INK, weight=700 if i < 1 else 400)
-body += f'<path d="M366 {h-22}l8 10l8 -10z" fill="{DARK}"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.2s" repeatCount="indefinite"/></path>'
-svg("intro-m.svg", 400, h, body, intro_text)
-
-# unit panel (single column)
-body = f'<rect width="150" height="30" fill="{DARK}"/>' + text(14, 20, "UNIT DATA", 11, BEIGE, weight=700, spacing=3)
-body += panel(0, 30, 392, 6 * 54 + 22)
-for n, (label, value) in enumerate(cells):
-    y = 62 + n * 54
-    body += text(18, y, label.replace(" · IN PROGRESS", " · WIP"), 11, DARK, weight=700, spacing=2)
-    body += text(18, y + 24, value, 19, INK, SERIF, 700)
-    body += f'<path d="M18 {y+33}H374" stroke="{DARK}" stroke-opacity="0.6" stroke-dasharray="2 4"/>'
-svg("unit-m.svg", 400, 30 + 6 * 54 + 22 + 6, body, "Unit data: " + "; ".join(f"{a}: {b}" for a, b in cells))
-
-# cards
-for key, letter, name, desc, stack, url in projects:
-    dl = lines_for(desc, 46)
-    sl = lines_for("STACK: " + stack, 40)
-    y0 = 74
-    h = y0 + 22 + len(dl) * 19 + 10 + len(sl) * 18 + 14
-    body = panel(0, 0, 392, h - 6, shadow=5)
-    body += f'<rect width="392" height="28" fill="{DARK}"/>'
-    body += text(12, 19, f"RECORD {letter}", 12, BEIGE, weight=700, spacing=3)
-    body += text(380, 19, "OPEN ▸", 12, SAND, weight=700, anchor="end", spacing=2)
-    body += text(16, 60, name, 25, INK, SERIF, 800)
-    body += f'<path d="M16 72H376" stroke="{DARK}" stroke-opacity="0.6" stroke-dasharray="2 4"/>'
-    for i, line in enumerate(dl):
-        body += text(16, y0 + 22 + i * 19, line, 13, INK)
-    sy = y0 + 22 + len(dl) * 19 + 10
-    for i, line in enumerate(sl):
-        body += text(16, sy + 4 + i * 18, line, 13, INK, weight=700)
-    svg(f"card-{key}-m.svg", 400, h, body, f"Record {letter}: {name}. {desc} Stack: {stack}.")
-
-# chips (2 columns, no category tag)
-body = ""
-for n in range(8):
-    x, y = (n % 2) * 198, (n // 2) * 50
-    if n < len(chips):
-        name = chips[n][0]
-        body += panel(x, y, 186, 38, shadow=4)
-        body += f'<rect x="{x}" y="{y}" width="38" height="38" fill="{DARK}"/><path d="M{x+19} {y+11}l8 8l-8 8l-8 -8z" fill="{BEIGE}"/>'
-        body += text(x + 50, y + 24, name, 15, INK, weight=700)
-    else:
-        body += f'<rect x="{x}" y="{y}" width="186" height="38" fill="none" stroke="{SAND}" stroke-opacity="0.5" stroke-dasharray="4 4"/>'
-        body += text(x + 93, y + 24, "EMPTY SLOT", 12, SAND, anchor="middle", spacing=2).replace("<text", '<text fill-opacity="0.6"')
-svg("chips-m.svg", 400, 4 * 50 + 4, body, "Equipped plug-in chips: " + ", ".join(n for n, _ in chips))
+# ------------------------------ plug-in chips ------------------------------
+CHIPS_ALT = "Equipped plug-in chips: " + ", ".join(n for n, _ in CHIPS)
+for name, w, cols, step_x, step_y, cw, ch, size in [("chips.svg", 1200, 4, 302, 64, 282, 46, 19), ("chips-m.svg", 400, 2, 200, 52, 188, 40, 16)]:
+    body = ""
+    for n in range(8):
+        x, y = (n % cols) * step_x, (n // cols) * step_y
+        mid = y + ch / 2 + size * 0.37
+        if n < len(CHIPS):
+            body += panel(x, y, cw, ch, 5) + rect(x, y, ch, ch, DARK) + diamond(x + ch / 2, y + ch / 2, 8)
+            body += text(x + ch + 13, mid, CHIPS[n][0], size, INK, BLACK_FACE)
+            if cols == 4:
+                body += text(x + cw - 13, y + 28, CHIPS[n][1], 13, DARK, BLACK_FACE, "end", 1.5)
+        else:
+            body += rect(x, y, cw, ch, "none", f'stroke="{SAND}" stroke-opacity="0.5" stroke-dasharray="4 4"')
+            body += text(x + cw / 2, mid - 1, "EMPTY SLOT", size - 5, SAND, MEDIUM, "middle", 3)
+    save(name, w, (7 // cols) * step_y + ch + 8, body, CHIPS_ALT)

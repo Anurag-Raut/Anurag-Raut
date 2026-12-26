@@ -19,8 +19,6 @@
 
 ### <picture><source media="(max-width: 600px)" srcset="assets/h-missions-m.svg"><img src="assets/h-missions.svg" alt="CURRENT MISSIONS" width="100%"></picture>
 
-- **Building [ACOS](https://github.com/Anurag-Raut/ACOS):** a runtime that runs real Android APKs on Linux, so AI coding agents can test the apps they write without a whole emulator per session.
-- **Shipping [Gaten](https://github.com/Anurag-Raut/Gaten):** an offline Android app for reading Japanese anywhere on your screen, built while learning the language myself.
 - **Learning:** kernels, bootloaders and AI agents.
 - **Open to collaborating** on open-source and side projects, especially around systems, agents and Android.
 - **Off duty:** I'm learning Japanese and listen to a lot of Japanese composers and soundtracks.
@@ -55,3 +53,8 @@
 ### <picture><source media="(max-width: 600px)" srcset="assets/h-comms-m.svg"><img src="assets/h-comms.svg" alt="TRANSMISSION CHANNELS" width="100%"></picture>
 
 If you want to work on something together or have feedback on a project, open an issue on any repo or message me on [X](https://x.com/AnuragRaut86).
+
+<p align="center">
+  <i>"I never quite realized... how beautiful this world is."</i><br>
+  <sub>— A2, NieR: Automata</sub>
+</p>
