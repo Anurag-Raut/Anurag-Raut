@@ -254,3 +254,17 @@ for name, w, cols, step_x, step_y, cw, ch, size in [("chips.svg", 1200, 4, 302, 
             body += rect(x, y, cw, ch, "none", f'stroke="{SAND}" stroke-opacity="0.5" stroke-dasharray="4 4"')
             body += text(x + cw / 2, mid - 1, "EMPTY SLOT", size - 5, SAND, MEDIUM, "middle", 3)
     save(name, w, (7 // cols) * step_y + ch + 8, body, CHIPS_ALT)
+
+# --------------------------- closing A2 dialogue ---------------------------
+QUOTE = ["I never quite realized...", "how beautiful this world is."]
+CREDIT = "NieR: Automata // meaningless [C]ode"
+for name, w, lines, size, step, tab_size, tab_h, pad, credit in [
+        ("quote.svg", 1200, [" ".join(QUOTE)], 32, 0, 14, 34, 36, 15), ("quote-m.svg", 400, QUOTE, 23, 32, 11, 30, 18, 11)]:
+    first = tab_h + size + 22
+    rule = first + step * (len(lines) - 1) + 22
+    h = rule + credit + 32 - tab_h
+    body = tab("A2", tab_size, tab_h) + panel(0, tab_h, w - 10, h)
+    body += "".join(text(pad, first + i * step, line, size, INK, BLACK_FACE) for i, line in enumerate(lines))
+    body += dotted(pad, w - 10 - pad, rule) + text(pad, rule + credit + 11, CREDIT, credit, DARK, BLACK_FACE, spacing=1.5)
+    body += advance_marker(w - 44, tab_h + h - 24)
+    save(name, w, tab_h + h + 8, body, " ".join(QUOTE) + " A2, NieR: Automata")

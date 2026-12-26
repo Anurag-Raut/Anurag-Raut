@@ -54,7 +54,4 @@
 
 If you want to work on something together or have feedback on a project, open an issue on any repo or message me on [X](https://x.com/AnuragRaut86).
 
-<p align="center">
-  <i>"I never quite realized... how beautiful this world is."</i><br>
-  <sub>— A2, NieR: Automata</sub>
-</p>
+<picture><source media="(max-width: 600px)" srcset="assets/quote-m.svg"><img src="assets/quote.svg" alt="&quot;I never quite realized... how beautiful this world is.&quot; A2, NieR: Automata" width="100%"></picture>
