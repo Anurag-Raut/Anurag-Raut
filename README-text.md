@@ -43,5 +43,3 @@ Rust, Go, C++, Neovim, Android, React Native, Linux.
 ## Transmission channels
 
 If you want to work on something together or have feedback on a project, open an issue on any repo or message me on [X](https://x.com/AnuragRaut86).
-
-> A future is not given to you. It is something you must take for yourself.

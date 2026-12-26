@@ -103,15 +103,6 @@ for key, letter, name, desc, stack, url in projects:
     body += text(1166, 22, "OPEN ▸", 13, DARK, weight=700, anchor="end", spacing=2)
     svg(f"card-{key}.svg", 1200, 140, body, f"Record {letter}: {name}. {desc} Stack: {stack}.")
 
-# ---- footer subtitle bar ----
-body = (
-    f'<rect x="1" y="1" width="1198" height="98" fill="{BLACK}" stroke="{SAND}" stroke-opacity="0.45"/>'
-    f'<g stroke="{BEIGE}" stroke-width="3" fill="none"><path d="M1 22V1h21"/><path d="M1178 1h21v21"/><path d="M1 78v21h21"/><path d="M1178 99h21V78"/></g>'
-    + text(600, 44, "A FUTURE IS NOT GIVEN TO YOU.", 20, BEIGE, SERIF, 700, anchor="middle", spacing=4)
-    + text(600, 74, "IT IS SOMETHING YOU MUST TAKE FOR YOURSELF.", 20, BEIGE, SERIF, 700, anchor="middle", spacing=4)
-)
-svg("footer.svg", 1200, 100, body, "A future is not given to you. It is something you must take for yourself.")
-
 # ---- intro dialogue box ----
 lines = ["Engineer at Fitmedik. Outside work I build and learn about kernels, bootloaders,",
          "AI agents and Android apps, mostly in Rust, Go and C++."]
@@ -207,11 +198,3 @@ for n in range(8):
         body += f'<rect x="{x}" y="{y}" width="186" height="38" fill="none" stroke="{SAND}" stroke-opacity="0.5" stroke-dasharray="4 4"/>'
         body += text(x + 93, y + 24, "EMPTY SLOT", 12, SAND, anchor="middle", spacing=2).replace("<text", '<text fill-opacity="0.6"')
 svg("chips-m.svg", 400, 4 * 50 + 4, body, "Equipped plug-in chips: " + ", ".join(n for n, _ in chips))
-
-# footer
-fl = ["A FUTURE IS NOT GIVEN TO YOU.", "IT IS SOMETHING YOU", "MUST TAKE FOR YOURSELF."]
-body = (f'<rect x="1" y="1" width="398" height="118" fill="{BLACK}" stroke="{SAND}" stroke-opacity="0.45"/>'
-        f'<g stroke="{BEIGE}" stroke-width="3" fill="none"><path d="M1 20V1h19"/><path d="M380 1h19v19"/><path d="M1 100v19h19"/><path d="M380 119h19v-19"/></g>')
-for i, line in enumerate(fl):
-    body += text(200, 44 + i * 26, line, 14, BEIGE, SERIF, 700, anchor="middle", spacing=2)
-svg("footer-m.svg", 400, 120, body, "A future is not given to you. It is something you must take for yourself.")

@@ -55,5 +55,3 @@
 ### <picture><source media="(max-width: 600px)" srcset="assets/h-comms-m.svg"><img src="assets/h-comms.svg" alt="TRANSMISSION CHANNELS" width="100%"></picture>
 
 If you want to work on something together or have feedback on a project, open an issue on any repo or message me on [X](https://x.com/AnuragRaut86).
-
-<picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" alt="A future is not given to you. It is something you must take for yourself." width="100%"></picture>
