@@ -346,5 +346,8 @@ for name, w, lines, size, step, tab_size, tab_h, pad, credit in [
     body += SCRAMBLE_CSS + "".join(scrambled_text(pad, first + i * step, line, size, INK, BLACK_FACE, Random(i), 1.5 + i * len(lines[0]) * LETTER_STEP)
                                    for i, line in enumerate(lines))
     body += dotted(pad, w - 10 - pad, rule) + text(pad, rule + credit + 11, CREDIT, credit, DARK, BLACK_FACE, spacing=1.5)
+    # README.md links this panel to the music, so it needs a visible cue.
+    play_x, play_y = w - 76, rule + credit + 11
+    body += text(play_x, play_y, "PLAY", credit, DARK, BLACK_FACE, "end", 2) + arrow(play_x + 6, play_y, credit * 0.75, DARK)
     body += advance_marker(w - 44, tab_h + h - 24)
     save(name, w, tab_h + h + 8, body, " ".join(QUOTE) + " A2, NieR: Automata")
