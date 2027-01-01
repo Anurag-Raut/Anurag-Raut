@@ -2,7 +2,7 @@ name: Update star counts
 
 on:
   schedule:
-    - cron: "23 3 * * *"
+    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions:

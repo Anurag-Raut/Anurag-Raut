@@ -3,7 +3,7 @@
 Usage: pip install fonttools && python3 scripts/gen_assets.py
 
 Star counts come from the GitHub API at build time. .github/workflows/update-stars.yml
-runs this script daily to keep them current.
+runs this script every 6 hours to keep them current.
 
 Text is drawn as font outlines, so it looks the same on every device. Images named
 *-m.svg are the phone versions. The bundled fonts hold only Latin letters, kana and the
